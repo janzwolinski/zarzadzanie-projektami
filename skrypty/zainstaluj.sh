@@ -5,7 +5,7 @@
 # Nie zatwierdza zmian w gicie — to robisz sam, na osobnej gałęzi.
 set -euo pipefail
 
-zrodlo="$(cd "$(dirname "$0")/.." && pwd)/kierownik-projektu"
+zrodlo="$(cd "$(dirname "$0")/.." && pwd)/umiejetnosc/kierownik-projektu"
 cel_repo="${1:-}"
 na_sucho="${2:-}"
 

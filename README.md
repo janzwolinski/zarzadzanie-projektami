@@ -1,20 +1,29 @@
-# Kierownik projektu — umiejętność dla Claude
+# Zarządzanie projektami
 
-Umiejętność, która prowadzi projekt w plikach repozytorium: `zadania.md`, `pytania.md`, `decyzje.md` i `kierownik.yaml`.
-Claude zakłada projekt, planuje sesję jako zadania, odhacza postęp, zamyka sesję i odpowiada na pytania o stan —
-zawsze w tym samym formacie, który czyta portal projektów.
+Jeden system do prowadzenia wszystkich projektów Jana (ClariTwin, Ovomalinovi i kolejne):
 
-To repozytorium jest **jedynym źródłem umiejętności**. Kopie w innych repozytoriach i na koncie Claude aktualizujemy stąd.
+- **umiejętność „kierownik projektu”** — Claude prowadzi projekt w plikach repozytorium projektu
+  (`zadania.md`, `pytania.md`, `decyzje.md`, `kierownik.yaml`): planuje sesję, odhacza postęp, zamyka sesję,
+  odpowiada na pytania o stan;
+- **portal projektów** (Firebase) — pulpit, który czyta te same pliki ze wszystkich repozytoriów projektów
+  i pokazuje stan każdemu tylko w jego projektach.
+
+Oba korzystają z tego samego formatu plików. Dlatego leżą w jednym repozytorium: zmiana formatu i dostosowanie portalu
+idą w jednej prośbie o włączenie zmian i nie mogą się rozjechać.
 
 ## Co jest w środku
 
-| Plik | Do czego |
+| Ścieżka | Do czego |
 |---|---|
-| `kierownik-projektu/SKILL.md` | sama umiejętność — instrukcje dla Claude i format plików |
-| `skrypty/zainstaluj.sh` | kopiuje umiejętność do innego repozytorium (`.claude/skills/kierownik-projektu/`) |
+| `umiejetnosc/kierownik-projektu/SKILL.md` | umiejętność — instrukcje dla Claude; na razie zawiera też opis formatu plików |
+| `portal/` | portal projektów (Firebase) — do zbudowania |
+| `skrypty/zainstaluj.sh` | kopiuje umiejętność do repozytorium projektu (`.claude/skills/kierownik-projektu/`) |
 | `zmiany.md` | rejestr wersji: co i dlaczego się zmieniło |
 
-## Jak użyć w repozytorium projektu
+Format plików jest dziś opisany w `SKILL.md` (część „Format”). Gdy powstanie portal, przeniesiemy go do osobnego
+`format.md`, do którego odwołają się umiejętność i portal — jedno miejsce na umowę.
+
+## Jak użyć umiejętności w repozytorium projektu
 
 Claude Code (na komputerze i w aplikacji Claude, w sesji w chmurze) wczytuje umiejętności z folderu
 `.claude/skills/` repozytorium. Umiejętność musi więc być **w repozytorium projektu**, a nie tylko na Twoim komputerze —
@@ -32,21 +41,26 @@ inaczej osoby pracujące w innych sesjach (np. Daniel) jej nie zobaczą.
 4. Sprawdzenie: w sesji Claude Code wpisz `/kierownik-projektu` albo zapytaj „gdzie jesteśmy?”. Claude powinien
    zacząć od `kierownik.yaml` (albo zaproponować założenie projektu, jeśli go nie ma).
 
-## Jak użyć w rozmowie w aplikacji Claude
+Umiejętność jest też zapisana na koncie Claude (do rozmów w aplikacji). Po zmianie tutaj zaktualizuj ją na koncie —
+poproś Claude o propozycję zmiany umiejętności i zatwierdź kartę.
 
-Umiejętność jest też zapisana na koncie Claude. Po zmianie w tym repozytorium zaktualizuj ją na koncie
-(poproś Claude o propozycję zmiany umiejętności i zatwierdź kartę) — inaczej rozmowy będą korzystać ze starej wersji.
-
-## Jak zmieniać umiejętność
+## Jak zmieniać
 
 1. Zmiana zawsze tutaj, na gałęzi `jan/<opis>`.
 2. Wpis w `zmiany.md`: data, co, dlaczego.
-3. **Zmiana formatu plików** (nagłówki, separator ` · `, nazwy kolumn tabel, statusy) = zmiana w portalu projektów
-   w tej samej chwili. Portal czyta te pliki — bez tego przestanie je rozumieć.
-4. Po scaleniu: `zainstaluj.sh` w każdym repozytorium, które jej używa, i aktualizacja na koncie Claude.
+3. **Zmiana formatu plików** (nagłówki, separator ` · `, nazwy kolumn tabel, statusy) = zmiana w portalu w tej samej
+   prośbie o włączenie zmian.
+4. Po scaleniu: `zainstaluj.sh` w każdym repozytorium, które używa umiejętności, i aktualizacja na koncie Claude.
 
-## Gdzie jest używana
+## Dostęp do portalu
+
+Kto widzi który projekt (np. Janek tylko Ovomalinovi, Daniel tylko ClariTwin) **nie** jest zapisane w tym repozytorium
+ani w kodzie strony. Lista dostępu leży w Firebase, a sprawdza ją serwer — przeglądarka niczego nie rozstrzyga.
+Klucze i hasła tylko w sekretach, nigdy w repozytorium.
+
+## Gdzie jest używana umiejętność
 
 | Repozytorium | Od kiedy | Uwagi |
 |---|---|---|
 | `claritwin-klienci` | — | do zainstalowania; zasady własne projektu w `CLAUDE.md` mają pierwszeństwo |
+| repozytorium Ovomalinovi | — | repozytorium jeszcze nie istnieje |
