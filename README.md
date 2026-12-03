@@ -1,6 +1,6 @@
 # Zarządzanie projektami
 
-Jeden system do prowadzenia wszystkich projektów Jana (ClariTwin, Ovomalinovi i kolejne):
+Jeden system do prowadzenia wszystkich projektów Jana (ClariTwin, OvocMalinovi i kolejne):
 
 - **umiejętność „kierownik projektu”** — Claude prowadzi projekt w plikach repozytorium projektu
   (`zadania.md`, `pytania.md`, `decyzje.md`, `kierownik.yaml`): planuje sesję, odhacza postęp, zamyka sesję,
@@ -54,7 +54,7 @@ poproś Claude o propozycję zmiany umiejętności i zatwierdź kartę.
 
 ## Dostęp do portalu
 
-Kto widzi który projekt (np. Janek tylko Ovomalinovi, Daniel tylko ClariTwin) **nie** jest zapisane w tym repozytorium
+Kto widzi który projekt (np. Janek tylko OvocMalinovi, Daniel tylko ClariTwin) **nie** jest zapisane w tym repozytorium
 ani w kodzie strony. Lista dostępu leży w Firebase, a sprawdza ją serwer — przeglądarka niczego nie rozstrzyga.
 Klucze i hasła tylko w sekretach, nigdy w repozytorium.
 
@@ -63,4 +63,4 @@ Klucze i hasła tylko w sekretach, nigdy w repozytorium.
 | Repozytorium | Od kiedy | Uwagi |
 |---|---|---|
 | `claritwin-klienci` | — | do zainstalowania; zasady własne projektu w `CLAUDE.md` mają pierwszeństwo |
-| repozytorium Ovomalinovi | — | repozytorium jeszcze nie istnieje |
+| `OvocMalinovi` | — | do zainstalowania |
