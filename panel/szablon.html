@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projekty</title>
+<meta name="panel-commit" content="__COMMIT__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rzeczowy panel kierownika projektu — jeden widok naraz, nazwy jak w plikach repozytorium
+   IDEA: segregator z przekładkami — po lewej przekładki (pliki), po prawej otwarta kartka
+   PICTURE: paski etapów i listy z polami wyboru; nic ozdobnego
+   COLOUR and TYPE: biel, czerń, czerwień #e6261f jako jedyny akcent (bieżące, otwarte); niebieski Jan, bursztyn Daniel; Figtree
+   LAYOUT: menu boczne 250px z wyborem klienta i licznikami; na telefonie menu jako przewijany pasek u góry */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef0f3);--mut:light-dark(#5b6270,#9aa3b2);--ln:light-dark(#e6e8ec,#262b35);--card:light-dark(#f5f6f8,#161a22);--side:light-dark(#f5f6f8,#12151c);
+--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--off:light-dark(#d9dce2,#353b47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--ln);padding:24px 16px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.marka{font-weight:800;font-size:15px;margin:0 8px 4px;color:var(--mut)}
+.stan{font-size:12px;color:var(--mut);margin:0 8px 18px}
+label.kl{display:block;font-size:13px;color:var(--mut);margin:0 8px 6px}
+select{font:600 16px Figtree,sans-serif;width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--ln);background:var(--bg);color:var(--ink);margin-bottom:18px}
+nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600}
+nav a:hover{background:var(--card)}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav a .c{font-size:13px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
+nav a[aria-current=page] .c{color:inherit;opacity:.75}
+nav .sep{height:1px;background:var(--ln);margin:12px 8px}
+nav .gr{font-size:12px;color:var(--mut);margin:4px 12px 6px}
+main{padding:clamp(24px,4vw,48px) clamp(16px,4vw,48px);max-width:1280px;width:100%}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.1;font-weight:800;margin:0 0 6px;text-wrap:balance}
+.zr{font-size:14px;color:var(--mut);margin:0 0 28px}
+h2{font-size:20px;font-weight:800;margin:32px 0 12px}
+code{font-size:.9em;background:var(--card);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
+.lead{font-size:clamp(20px,2.4vw,26px);font-weight:600;line-height:1.3;margin:0 0 24px;text-wrap:balance}
+.etapy{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.et{display:flex;flex-direction:column;gap:6px;font:inherit;color:inherit;text-align:left;background:none;border:0;padding:8px 6px;border-radius:10px;cursor:pointer;min-height:44px}
+.et:hover,.et[aria-selected=true]{background:var(--card)}
+.et .nz{font-size:14px;font-weight:600;line-height:1.25;color:var(--mut);min-height:2.5em;display:flex;align-items:flex-end}
+.et .nz code{background:none;padding:0;font:inherit}
+.pas{height:10px;border-radius:5px;background:var(--off);overflow:hidden}
+.pas i{display:block;height:100%;background:var(--ink);border-radius:5px}
+.et .lk{font-size:13px;color:var(--mut)}
+.et.pelny .nz{color:var(--ink)}
+.et.teraz .nz{color:var(--red)}.et.teraz .pas i{background:var(--red)}
+.et.zalegly .lk{color:var(--red)}
+.st{font-size:12px;font-weight:600;padding:2px 9px;border-radius:11px;white-space:nowrap;display:inline-block}
+.st-zrobione{background:light-dark(#dff3e8,#123a26);color:light-dark(#0b6b3a,#8fe0b4)}
+.st-w-toku{background:light-dark(#e3ecff,#14254a);color:light-dark(#0a4fd6,#9dbcff)}
+.st-do-przegladu{background:light-dark(#efe4ff,#2c1d4a);color:light-dark(#6a32c9,#cbb0ff)}
+.st-czeka{background:light-dark(#fff1cc,#3d2f08);color:light-dark(#7a5200,#ffd77a)}
+.st-do-zrobienia{background:var(--card);color:var(--mut);box-shadow:inset 0 0 0 1px var(--ln)}
+.epg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-top:8px}
+.epk{background:var(--card);border-radius:12px;padding:12px 14px;color:inherit;text-decoration:none;display:flex;flex-direction:column;gap:6px;border:2px solid transparent}
+.epk:hover{border-color:var(--ln)}
+.epk .gl{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.epk b{font-size:15px;line-height:1.25}.epk b code{background:none;padding:0;font:inherit}
+.zad summary{min-height:44px;font-weight:400}
+.zrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%}
+.zrow .nrz{font-weight:800;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.zrow .os{justify-self:end}
+.zcial{padding:0 0 14px 0;margin-left:calc(2.6em)}
+.zcial .pola{font-size:13px;color:var(--mut);margin:0 0 8px}
+.zcial ul.n{margin:0 0 8px;padding-left:18px;font-size:15px}.zcial ul.n li{margin:0 0 4px}.zcial ul.n li.w{margin-left:18px;list-style:circle}
+.tab{display:grid;grid-template-columns:repeat(var(--k),minmax(170px,1fr));gap:8px;overflow-x:auto;padding-bottom:8px}
+.kol{background:color-mix(in srgb,var(--s) 12%,var(--bg));border-radius:12px;padding:10px;min-height:120px;border-top:5px solid var(--s)}
+.k-do-zrobienia{--s:#8a8f98}.k-w-toku{--s:#0a5cff}.k-do-przegladu{--s:#7b3fe4}.k-czeka{--s:#e0a000}.k-zrobione{--s:#00a05a}.k-pytania{--s:#e6261f}
+.kaf{background:color-mix(in srgb,var(--s) 12%,var(--bg))!important;border-top:5px solid var(--s)!important}
+.kaf .pas i{background:var(--s)}
+.kol .kar{border:0;border-left:5px solid var(--s);border-radius:4px 10px 10px 4px}
+.kol.k-zrobione .kar{background:color-mix(in srgb,var(--s) 6%,var(--bg))}
+.kol.k-zrobione .kar>div:first-child{color:var(--mut)}
+.kol h3{font-size:14px;margin:2px 4px 4px;display:flex;justify-content:space-between}
+.kol .op{font-size:12px;line-height:1.35;color:var(--mut);margin:0 4px 10px;min-height:4.1em}
+.kar{background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:8px;border:1px solid var(--ln);font-size:14px;line-height:1.4}
+.kar .m2{font-size:12px;color:var(--mut);margin-top:6px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.mini{height:5px;border-radius:3px;background:var(--off);overflow:hidden;margin-top:6px}.mini i{display:block;height:100%;background:var(--green)}
+.liczby{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:24px}
+.liczby a{background:var(--card);border-radius:14px;padding:16px 18px;color:inherit;text-decoration:none;border:2px solid transparent}
+.liczby a:hover{border-color:var(--ln)}
+.liczby .n{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.liczby .l{font-size:14px;color:var(--mut);margin-top:6px}
+.liczby .p{font-size:13px;margin-top:8px}
+.kropka{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+ul.pkt{margin:0;padding-left:20px}ul.pkt li{margin:0 0 10px}
+.wyr{border-left:5px solid var(--red);padding:2px 0 2px 16px;margin:0 0 20px}
+.narz{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.narz button{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--ln);background:transparent;color:var(--ink);cursor:pointer}
+.narz button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.narz .od{width:1px;background:var(--ln);margin:0 4px}
+.narz input{font:16px Figtree,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--ln);background:transparent;color:var(--ink);flex:1 1 220px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+ul.t{list-style:none;margin:0;padding:0}
+ul.t li{padding:12px 0;border-top:1px solid var(--ln);display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start}
+ul.t li:first-child{border-top:0}
+.box{width:20px;height:20px;border-radius:6px;border:2px solid var(--off);margin-top:2px}
+li.x .box{background:var(--green);border-color:var(--green)}
+li.x .tx{color:var(--mut);text-decoration:line-through}
+.tx{overflow-wrap:anywhere}
+.os{font-size:13px;font-weight:600;padding:2px 10px;border-radius:12px;white-space:nowrap;color:#111}
+.meta{font-size:13px;color:var(--mut)}
+.karta{background:var(--card);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.karta h3{margin:0 0 4px;font-size:17px}
+.karta .pas{margin:10px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px 8px 0;border-bottom:2px solid var(--ln)}
+td{padding:10px 10px 10px 0;border-bottom:1px solid var(--ln);vertical-align:top;overflow-wrap:anywhere}
+td.nr{font-weight:800;white-space:nowrap}
+details{border-top:1px solid var(--ln)}details:last-child{border-bottom:1px solid var(--ln)}
+summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+summary .meta{font-weight:400}
+details ul.t{margin-bottom:12px}
+.pusto{color:var(--mut);padding:8px 0}
+@media(max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ aside{position:sticky;top:0;z-index:2;height:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--ln)}
+ .marka,label.kl,nav .gr,.stan{display:none}
+ select{margin-bottom:8px}
+ nav{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity}
+ nav a{flex:none;scroll-snap-align:start}
+ nav .sep{width:1px;height:auto;margin:6px 4px}
+ .etapy{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
+ .et .nz{min-height:0}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut)}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+ <aside>
+  <div class="marka">Projekty</div>
+  <div class="stan" id="stan"></div>
+  <label class="kl" for="klient">Klient</label>
+  <select id="klient"></select>
+  <nav id="menu" aria-label="Widoki"></nav>
+ </aside>
+ <main id="tresc" tabindex="-1"></main>
+</div>
+
+<script id="dane" type="application/json">__DANE__</script>
+<script>
+{
+const ALL = JSON.parse(document.getElementById('dane').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+const OSOBA = {'Jan':'#7fb0ff','Daniel':'#ffcf5c','Jan i Daniel':'#9ee0b8'};
+const PALETA = ['#ff9e9a','#7fb0ff','#9ee0b8','#ffcf5c','#d9c2ff','#ffb37a','#8fd6e8'];
+const DO = new Proxy({}, {get: (o, k) => o[k] ??= PALETA[Object.keys(o).length % PALETA.length]});
+const zrob = k => k.filter(x => x.zrobione).length;
+const odm = (n, j, d, w) => n === 1 ? j : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? d : w;
+const proc = (z, w) => w ? Math.round(100 * z / w) : 0;
+const krotko = n => n.split(' — ')[0];
+const pasek = (z, w) => `<div class="pas"><i style="width:${w ? 100 * z / w : 0}%"></i></div>`;
+const lista = (kroki, osoba) => kroki.length ? `<ul class="t">${kroki.map(k => `<li class="${k.zrobione ? 'x' : ''}"><span class="box"></span><div class="tx">${md(k.tekst ?? k.tytul)}</div>${osoba && k.osoba ? `<span class="os" style="background:${OSOBA[k.osoba]}">${esc(k.osoba)}</span>` : '<span></span>'}</li>`).join('')}</ul>` : '<p class="pusto">Brak pozycji.</p>';
+
+$('stan').textContent = 'Stan z ' + ALL.odczyt;
+let kid = ALL.klienci[0]?.id;
+try { const z = localStorage.getItem('pm-klient'); if (ALL.klienci.some(k => k.id === z)) kid = z; } catch (e) {}
+let otwartyEpik = null, filtr = {osoba: 'wszyscy', q: '', zrobione: true};
+const STATUSY = ['do zrobienia', 'w toku', 'do przeglądu', 'czeka', 'zrobione'];
+const stKl = st => 'st st-' + st.replace(/ /g, '-').replace('ą', 'a').replace('ę', 'e');
+const OPIS = {
+ 'do zrobienia': 'Zaplanowane, nikt jeszcze nie zaczął.',
+ 'w toku': 'Ktoś nad tym pracuje — jest gałąź i plan w zadaniach.',
+ 'do przeglądu': 'Zbudowane; czeka na przegląd zmian albo zatwierdzenie.',
+ 'czeka': 'Zablokowane: czeka na odpowiedź, inną historię albo czyjąś decyzję.',
+ 'zrobione': 'Skończone i scalone do main.',
+};
+const stHTML = st => `<span class="${stKl(st)}" title="${esc(OPIS[st] || '')}">${esc(st)}</span>`;
+const osHTML = o => o ? o.split(/,\s*/).map(x => `<span class="os" style="background:${OSOBA[x] || '#ddd'}">${esc(x)}</span>`).join(' ') : '';
+
+$('klient').innerHTML = ALL.klienci.map(k => `<option value="${esc(k.id)}">${esc(k.klient)} — ${proc(k.zadania.filter(z => z.status === 'zrobione').length, k.zadania.length)}%</option>`).join('');
+$('klient').value = kid;
+$('klient').onchange = e => { kid = e.target.value; otwartyEpik = null; try { localStorage.setItem('pm-klient', kid); } catch (er) {} pokaz(); };
+
+function statusEpiku(zad) {
+ const otw = zad.filter(z => z.status !== 'zrobione');
+ if (!otw.length) return 'zrobione';
+ if (otw.every(z => z.status === 'czeka')) return 'czeka';
+ if (zad.every(z => z.status === 'do zrobienia')) return 'do zrobienia';
+ return 'w toku';
+}
+function stanKlienta() {
+ const K = ALL.klienci.find(k => k.id === kid);
+ const zEp = nr => K.zadania.filter(z => z.epik === nr);
+ const epiki = K.epiki.map(e => ({...e, zad: zEp(e.nr), wyl: statusEpiku(zEp(e.nr))}));
+ const otw = K.zadania.filter(z => z.status !== 'zrobione');
+ return {K, epiki, otw};
+}
+
+const WIDOKI = [
+ {id: 'przeglad', nazwa: 'Przegląd'},
+ {id: 'epiki', nazwa: 'Epiki'},
+ {id: 'tablica', nazwa: 'Tablica'},
+ {id: 'blokery', nazwa: 'Blokery'},
+ {id: 'pytania', nazwa: 'Pytania'},
+ {id: 'decyzje', nazwa: 'Decyzje'},
+ {id: 'zespol', nazwa: 'Plan zespołu', wspolny: true},
+];
+
+function menu(akt, S) {
+ const pz = ALL.plan_zespolu.flatMap(s => s.kroki);
+ const licz = {przeglad: '', epiki: `${S.epiki.filter(e => e.wyl === 'zrobione').length}/${S.epiki.length}`, tablica: S.otw.length,
+  blokery: S.otw.filter(z => z.status === 'czeka').length, pytania: S.K.pytania_otwarte.length, decyzje: S.K.decyzje_czeka_na_daniela.length, zespol: `${zrob(pz)}/${pz.length}`};
+ $('menu').innerHTML = WIDOKI.map(w => (w.wspolny ? '<div class="sep"></div><div class="gr">Wspólne dla klientów</div>' : '') +
+  `<a href="#${w.id}" ${w.id === akt ? 'aria-current="page"' : ''}><span>${w.nazwa}</span><span class="c">${licz[w.id]}</span></a>`).join('');
+}
+
+function blokery(S) {
+ const K = S.K;
+ const pyt = {}; [...K.pytania_otwarte, ...K.pytania_odlozone].forEach(p => String(p.nr).split(/[,\s]+/).filter(Boolean).forEach(n => pyt[n] = p));
+ const hist = {}; K.zadania.forEach(z => hist[z.nr] = z);
+ const mapa = new Map();
+ const dodaj = (klucz, info, z) => { if (!mapa.has(klucz)) mapa.set(klucz, {...info, klucz, czekaja: []}); mapa.get(klucz).czekaja.push(z); };
+ S.otw.filter(z => z.status === 'czeka').forEach(z => {
+  const tekst = z.pola['Czeka na'] || '';
+  const bez = tekst.replace(/\([^)]*\)/g, ' ');
+  const nry = bez.match(/\b[A-Z]{1,2}\d+\b/g) || [];
+  nry.forEach(nr => {
+   if (hist[nr]) dodaj(nr, {typ: 'historia', opis: hist[nr].tytul, kto: hist[nr].osoba || '—', stan: hist[nr].status}, z);
+   else if (pyt[nr]) dodaj(nr, {typ: 'pytanie', opis: pyt[nr].pytanie, kto: pyt[nr].do, stan: pyt[nr].stan}, z);
+   else dodaj(nr, {typ: 'inne', opis: '', kto: '—', stan: 'nie ma wśród otwartych pytań ani historii — może już zamknięte; sprawdź, czy historię da się odblokować'}, z);
+  });
+  const reszta = bez.replace(/\b[A-Z]{1,2}\d+\b/g, '').replace(/[,\s]+/g, ' ').trim();
+  if (reszta || !nry.length) {
+   const notka = (tekst.match(/\(([^)]*)\)/) || [])[1] || '';
+   dodaj('os:' + (reszta || 'nie wpisano, na co czeka'), {typ: reszta ? 'osoba' : 'inne', opis: '', kto: reszta || '—', stan: notka}, z);
+  }
+ });
+ // historie stojące pośrednio (czekające na historię, która sama czeka)
+ const wszystkie = [...mapa.values()].map(b => {
+  const posr = new Set(b.czekaja.map(z => z.nr));
+  let zmiana = true;
+  while (zmiana) { zmiana = false; for (const c of mapa.values()) if (posr.has(c.klucz) && c.typ === 'historia') c.czekaja.forEach(z => { if (!posr.has(z.nr)) { posr.add(z.nr); zmiana = true; } }); }
+  return {...b, lacznie: posr.size};
+ });
+ return wszystkie.sort((a, b) => b.lacznie - a.lacznie || a.klucz.localeCompare(b.klucz));
+}
+
+const naglowek = (tytul, zrodlo) => `<h1>${tytul}</h1><p class="zr">Źródło: ${zrodlo}</p>`;
+const krokiPostep = z => z.kroki.length ? `${zrob(z.kroki)}/${z.kroki.length} zadań` : '';
+
+function zadanieHTML(z, otwarte) {
+ const pola = Object.entries(z.pola).filter(([k]) => k !== 'Osoba').map(([k, v]) => `${esc(k)}: ${md(v)}`).join(' · ');
+ const kp = krokiPostep(z);
+ return `<details class="zad" ${otwarte ? 'open' : ''}><summary><span class="zrow"><span class="nrz">${esc(z.nr)}</span><span>${md(z.tytul)}${kp ? ` <span class="meta">· ${kp}</span>` : ''}</span><span>${osHTML(z.osoba)} ${stHTML(z.status)}</span></span></summary>
+ <div class="zcial">${pola ? `<p class="pola">${pola}</p>` : ''}
+ ${z.notatki.length ? `<ul class="n">${z.notatki.map(n => `<li class="${n.wciecie ? 'w' : ''}">${md(n.tekst)}</li>`).join('')}</ul>` : ''}
+ ${z.kroki.length ? `<div class="meta" style="margin:6px 0 2px">Plan — zadania</div>` + lista(z.kroki.map((k, i) => ({...k, tekst: k.tekst}))) : ''}
+ ${!pola && !z.notatki.length && !z.kroki.length ? '<p class="pusto">Bez opisu.</p>' : ''}</div></details>`;
+}
+
+const RYSUJ = {
+ przeglad(S) {
+  const {K} = S;
+  const etap = (K.gdzie_jestesmy.find(g => g.startsWith('Etap:')) || '').replace(/^Etap:\s*/, '').split('.')[0];
+  const nast = K.gdzie_jestesmy.find(g => g.startsWith('Najbliższy krok'));
+  const reszta = K.gdzie_jestesmy.filter(g => g !== nast);
+  const ile = st => S.otw.filter(z => z.status === st).length;
+  const naOs = o => S.otw.filter(z => z.osoba.split(/,\s*/).includes(o)).length;
+  const aktywne = S.otw.filter(z => z.status === 'w toku' || z.status === 'do przeglądu');
+  const wszZ = K.zadania.length, zrZ = wszZ - S.otw.length;
+  return naglowek(`${esc(K.klient)} — przegląd`, `<code>zadania.md</code> (${esc(K.data_stanu)}), <code>pytania.md</code>, <code>decyzje.md</code>`) +
+   `<p class="lead">${md(etap.charAt(0).toUpperCase() + etap.slice(1))}</p>
+   <div class="liczby">
+    <a href="#tablica" class="kaf k-zrobione"><div class="n">${proc(zrZ, wszZ)}%</div><div class="l">ukończenia projektu · ${zrZ} z ${wszZ} historii</div><div class="pas" style="margin-top:10px"><i style="width:${100 * zrZ / wszZ}%"></i></div></a>
+    <a href="#tablica" class="kaf k-do-zrobienia"><div class="n">${S.otw.length}</div><div class="l">otwartych historii</div><div class="p"><span class="kropka" style="background:${OSOBA.Jan}"></span>Jan ${naOs('Jan')} &nbsp; <span class="kropka" style="background:${OSOBA.Daniel}"></span>Daniel ${naOs('Daniel')}</div></a>
+    <a href="#tablica" class="kaf k-do-przegladu"><div class="n">${ile('w toku') + ile('do przeglądu')}</div><div class="l">w toku i do przeglądu</div><div class="p">do zrobienia: ${ile('do zrobienia')}</div></a>
+    <a href="#blokery" class="kaf k-pytania"><div class="n">${ile('czeka')}</div><div class="l">zablokowanych historii</div><div class="p">${blokery(S).slice(0, 2).map(b => esc(b.klucz.replace(/^os:/, '')) + ' blokuje ' + b.lacznie).join(' · ') || 'brak blokerów'}</div></a>
+    <a href="#pytania" class="kaf k-czeka"><div class="n">${K.pytania_otwarte.length}</div><div class="l">otwartych pytań · ${K.decyzje_czeka_na_daniela.length} decyzji czeka na Daniela</div></a>
+   </div>` +
+   (nast ? `<h2>Najbliższy krok</h2><div class="wyr">${md(nast.replace(/^Najbliższy krok:\s*/, ''))}</div>` : '') +
+   `<h2>Epiki</h2><div class="epg">${S.epiki.map(e => {
+     const z = e.zad.filter(x => x.status === 'zrobione').length;
+     return `<a class="epk kaf ${stKl(e.wyl).replace('st st-','k-')}" href="#epiki" data-ep="${esc(e.nr)}"><span class="gl"><b>${esc(e.nr)} · ${md(e.nazwa)}</b>${stHTML(e.wyl)}</span>${pasek(z, e.zad.length)}<span class="meta">${proc(z, e.zad.length)}% · ${z}/${e.zad.length} historii${e.termin ? ' · termin ' + esc(e.termin) : ''}</span></a>`;
+    }).join('')}</div>` +
+   `<h2>W toku i do przeglądu <span class="meta">${aktywne.length}</span></h2>` + (aktywne.length ? aktywne.map(z => zadanieHTML(z, false)).join('') : '<p class="pusto">Nic nie jest w toku.</p>') +
+   `<h2>Gdzie jesteśmy</h2><ul class="pkt">${reszta.map(g => `<li>${md(g)}</li>`).join('')}</ul>`;
+ },
+ epiki(S) {
+  return naglowek('Epiki', `<code>zadania.md</code> — inicjatywa → epik → historia użytkownika → zadania (układ: <code>wspolne/lista-klienta.md</code>)`) +
+   S.K.inicjatywy.map(i => `<h2>${esc(i.nr)} · ${md(i.nazwa)}</h2>` + S.epiki.filter(e => e.inicjatywa === i.nr).map(e => {
+    const z = e.zad.filter(x => x.status === 'zrobione').length;
+    const rozb = e.status !== e.wyl ? `<span class="meta" title="Status w pliku różni się od wyliczonego z historii"> · w pliku: ${esc(e.status)}</span>` : '';
+    const kol = [...e.zad.filter(x => x.status !== 'zrobione'), ...e.zad.filter(x => x.status === 'zrobione')];
+    return `<details id="ep-${esc(e.nr)}" ${otwartyEpik === e.nr ? 'open' : ''}><summary><span><b>${esc(e.nr)} · ${md(e.nazwa)}</b> <span class="meta">— ${proc(z, e.zad.length)}% · ${z}/${e.zad.length} historii${rozb}</span></span>${stHTML(e.wyl)}</summary>
+     <div style="padding:0 0 12px"><p class="meta" style="margin:0 0 8px">Cel: ${md(e.cel)}${e.termin ? ' · Termin: ' + esc(e.termin) : ''}</p>${kol.map(x => zadanieHTML(x, false)).join('')}</div></details>`;
+   }).join('')).join('');
+ },
+ tablica(S) {
+  const pas = z => (filtr.osoba === 'wszyscy' || z.osoba.split(/,\s*/).includes(filtr.osoba)) && (!filtr.q || (z.nr + ' ' + z.tytul + ' ' + z.notatki.map(n => n.tekst).join(' ')).toLowerCase().includes(filtr.q));
+  const kolumny = STATUSY.filter(st => st !== 'zrobione' || filtr.zrobione);
+  const btn = (k, v, t) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(filtr[k]) === String(v)}">${t}</button>`;
+  const ep = nr => S.epiki.find(e => e.nr === nr);
+  return naglowek('Tablica', `<code>zadania.md</code> — historie użytkownika według statusu`) +
+   `<div class="narz">${btn('osoba', 'wszyscy', 'Wszyscy')}${btn('osoba', 'Jan', 'Jan')}${btn('osoba', 'Daniel', 'Daniel')}<span class="od"></span>${btn('zrobione', !filtr.zrobione, filtr.zrobione ? 'Ukryj zrobione' : 'Pokaż zrobione')}
+    <input type="search" id="szukaj" value="${esc(filtr.q)}" placeholder="Szukaj, np. Doradca, N43, H45" aria-label="Szukaj"></div>
+   <div class="tab" style="--k:${kolumny.length}">${kolumny.map(st => {
+     const l = S.K.zadania.filter(z => z.status === st && pas(z));
+     return `<div class="kol k-${stKl(st).replace('st st-','')}"><h3>${stHTML(st)}<span class="meta">${l.length}</span></h3><p class="op">${esc(OPIS[st])}</p>${l.map(z => {
+       const e = ep(z.epik);
+       return `<div class="kar"><div><b style="color:var(--mut)">${esc(z.nr)}</b> ${md(z.tytul)}</div>${z.kroki.length ? `<div class="mini"><i style="width:${100 * zrob(z.kroki) / z.kroki.length}%"></i></div>` : ''}<div class="m2"><span>${esc(e.nr)} · ${md(e.nazwa)}${z.pola['Czeka na'] ? ' · czeka na ' + md(z.pola['Czeka na']) : ''}</span>${osHTML(z.osoba)}</div></div>`;
+      }).join('') || '<p class="pusto" style="margin:0 4px">—</p>'}</div>`;
+    }).join('')}</div>`;
+ },
+ blokery(S) {
+  const B = blokery(S), K = S.K;
+  const czek = S.otw.filter(z => z.status === 'czeka');
+  const przeg = S.otw.filter(z => z.status === 'do przeglądu');
+  const TYP = {historia: 'historia', pytanie: 'pytanie', osoba: 'osoba / decyzja', inne: 'inne'};
+  const doK = {}; K.pytania_otwarte.forEach(p => doK[p.do] = (doK[p.do] || 0) + 1);
+  const ep = nr => S.epiki.find(e => e.nr === nr);
+  return naglowek('Blokery', `<code>zadania.md</code> (historie <code>czeka</code>, pole „Czeka na”), <code>pytania.md</code>`) +
+   `<p class="lead">${czek.length ? `${czek.length} ${odm(czek.length, 'historia czeka', 'historie czekają', 'historii czeka')} na ${B.length} ${odm(B.length, 'rzecz', 'rzeczy', 'rzeczy')}${B[0] ? `. Największy bloker: ${esc(B[0].klucz.replace(/^os:/, ''))} — ${B[0].lacznie} ${odm(B[0].lacznie, 'historia', 'historie', 'historii')}` : ''}.` : 'Nic nie jest zablokowane.'}</p>` +
+   (B.length ? `<h2>Co blokuje najwięcej</h2><table class="stack"><thead><tr><th>Bloker</th><th>Rodzaj</th><th>Kto odblokuje</th><th>Czeka historii</th><th>Historie</th></tr></thead><tbody>${B.map(b => `<tr>
+     <td><b>${esc(b.klucz.replace(/^os:/, ''))}</b>${b.opis && b.typ !== 'osoba' ? `<div class="meta">${md(b.opis)}</div>` : ''}${b.stan ? `<div class="meta">${b.typ === 'historia' ? stHTML(b.stan) : md(b.stan)}</div>` : ''}</td>
+     <td>${TYP[b.typ]}</td><td>${osHTML(b.kto) || esc(b.kto)}</td>
+     <td class="nr">${b.lacznie}${b.lacznie > b.czekaja.length ? `<div class="meta">wprost ${b.czekaja.length}</div>` : ''}</td>
+     <td>${b.czekaja.map(z => `<div><b>${esc(z.nr)}</b> ${md(z.tytul)} <span class="meta">· ${esc(ep(z.epik)?.nr || '')}</span></div>`).join('')}</td></tr>`).join('')}</tbody></table>` : '') +
+   `<h2>Czeka na przegląd <span class="meta">${przeg.length}</span></h2>` +
+   (przeg.length ? przeg.map(z => zadanieHTML(z, false)).join('') : '<p class="pusto">Nic nie czeka na przegląd.</p>') +
+   `<h2>Otwarte pytania według adresata <span class="meta">${K.pytania_otwarte.length}</span></h2>` +
+   (Object.keys(doK).length ? `<ul class="pkt">${Object.entries(doK).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<li><span class="kropka" style="background:${DO[k] || '#ddd'}"></span>${esc(k)}: ${v} — <a href="#pytania">zobacz pytania</a></li>`).join('')}</ul>` : '<p class="pusto">Brak otwartych pytań.</p>');
+ },
+ pytania(S) {
+  const grupy = {};
+  S.K.pytania_otwarte.forEach(p => (grupy[p.do] ||= []).push(p));
+  const tab = l => `<table class="stack"><thead><tr><th>Nr</th><th>Pytanie</th><th>Stan</th></tr></thead><tbody>${l.map(p => `<tr><td class="nr">${esc(p.nr)}</td><td>${md(p.pytanie)}</td><td class="meta">${md(p.stan)}</td></tr>`).join('')}</tbody></table>`;
+  return naglowek('Pytania', `<code>pytania.md</code> → „Otwarte”, „Odłożone” (${S.K.pytania_zamkniete} zamkniętych w „Zamknięte”)`) +
+   Object.entries(grupy).map(([k, l]) => `<h2><span class="kropka" style="background:${DO[k]}"></span>Do: ${esc(k)} <span class="meta">${l.length}</span></h2>` + tab(l)).join('') +
+   (S.K.pytania_odlozone.length ? `<h2>Odłożone do decyzji o płatnej współpracy <span class="meta">${S.K.pytania_odlozone.length}</span></h2>` + tab(S.K.pytania_odlozone) : '');
+ },
+ decyzje(S) {
+  const l = S.K.decyzje_czeka_na_daniela;
+  return naglowek('Decyzje', `<code>decyzje.md</code> → „Czeka na Daniela” — zbudowane, czekają na potwierdzenie`) +
+   (l.length ? `<table class="stack"><thead><tr><th>Nr</th><th>Decyzja</th><th>Pytanie</th></tr></thead><tbody>${l.map(d => `<tr><td class="nr">${esc(d.nr)}</td><td>${md(d.decyzja)}</td><td class="meta">${md(d.pytanie)}</td></tr>`).join('')}</tbody></table>` : '<p class="pusto">Nic nie czeka.</p>');
+ },
+ zespol() {
+  const wsz = ALL.plan_zespolu.flatMap(s => s.kroki);
+  return naglowek('Plan zespołu', `<code>wspolne/plan-pracy-zespolu.md</code> — wspólne dla wszystkich klientów (${zrob(wsz)} z ${wsz.length} zrobione)`) +
+   ALL.plan_zespolu.map(s => {
+    const z = zrob(s.kroki), naz = s.nazwa.split(' · ').pop();
+    return `<details><summary><span>${md(naz)}</span><span class="meta">${z}/${s.kroki.length}</span></summary>${lista([...s.kroki.filter(k => !k.zrobione), ...s.kroki.filter(k => k.zrobione)])}</details>`;
+   }).join('');
+ },
+};
+
+function pokaz() {
+ const akt = WIDOKI.some(w => w.id === location.hash.slice(1)) ? location.hash.slice(1) : 'przeglad';
+ const S = stanKlienta();
+ menu(akt, S);
+ $('tresc').innerHTML = RYSUJ[akt](S) + `<p class="meta" style="margin-top:40px">Odczyt repozytorium <code>${esc(ALL.repozytorium || '')}</code>: ${esc(ALL.odczyt)}. Panel tylko pokazuje pliki — zmiany wprowadza się w repozytorium.</p>`;
+ document.title = `${S.K.klient} — ${WIDOKI.find(w => w.id === akt).nazwa}`;
+ document.querySelectorAll('[data-ep]').forEach(a => a.onclick = () => { otwartyEpik = a.dataset.ep; });
+ document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const v = b.dataset.v; filtr[b.dataset.k] = v === 'true' ? true : v === 'false' ? false : v; pokaz(); });
+ if (akt === 'epiki' && otwartyEpik) { const el = $('ep-' + otwartyEpik); if (el) setTimeout(() => el.scrollIntoView({block: 'start'}), 0); }
+ const sz = $('szukaj');
+ if (sz) sz.oninput = e => { filtr.q = e.target.value.trim().toLowerCase(); const p = e.target.selectionStart; pokaz(); const n = $('szukaj'); n.focus(); n.setSelectionRange(p, p); };
+}
+addEventListener('hashchange', () => { scrollTo(0, 0); pokaz(); $('tresc').focus({preventScroll: true}); });
+pokaz();
+}
+</script>
+</body>
+</html>

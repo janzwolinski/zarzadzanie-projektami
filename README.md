@@ -17,6 +17,7 @@ idą w jednej prośbie o włączenie zmian i nie mogą się rozjechać.
 |---|---|
 | `umiejetnosc/kierownik-projektu/SKILL.md` | umiejętność — instrukcje dla Claude; na razie zawiera też opis formatu plików |
 | `portal/` | portal projektów (Firebase) — do zbudowania |
+| `panel/` | panel projektu (strona HTML z plików projektu) — wersja tymczasowa przed portalem |
 | `skrypty/zainstaluj.sh` | kopiuje umiejętność do repozytorium projektu (`.claude/skills/kierownik-projektu/`) |
 | `zmiany.md` | rejestr wersji: co i dlaczego się zmieniło |
 
