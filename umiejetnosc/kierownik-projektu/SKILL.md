@@ -26,6 +26,7 @@ projekt: claritwin-klienci  # stały klucz projektu w portalu: małe litery, cyf
 nazwa: ClariTwin — klienci
 teczki:                     # gdzie leżą zadania.md, pytania.md, decyzje.md
   - sciezka: klienci/*      # wiele teczek; każda to osobny podprojekt w portalu
+    archiwum: zadania-archiwum.md  # opcjonalnie: plik ze zrobionymi epikami obok zadania.md (to też domyślna nazwa)
   # - sciezka: .            # albo jeden projekt w katalogu głównym
 osoby:
   jan: programista — hurtownia, chmura, strona, wdrożenia
@@ -77,6 +78,8 @@ Statusy historii: `do zrobienia` · `w toku` · `do przeglądu` · `czeka` · `z
 - `zrobione` — skończone; w `Zrobione` data.
 
 Status epiku wynika z historii: wszystkie zrobione → `zrobione`; wszystkie otwarte czekają → `czeka`; żadna nie zaczęta → `do zrobienia`; inaczej `w toku`. Poprawiaj go przy każdej zmianie historii.
+
+Archiwum (opcjonalne, jeśli projekt tak ustalił): zrobione epiki można przenieść w całości do `zadania-archiwum.md` obok `zadania.md` (albo do pliku z pola `archiwum` w `kierownik.yaml`). Układ jak w `zadania.md` — nagłówek `# <Projekt> — zadania: archiwum`, inicjatywy z tymi samymi numerami i nazwami, epiki `· zrobione` w kolejności numerów — bez „Gdzie jesteśmy”. Numery się nie zmieniają, a numer nie może być w obu plikach naraz. Szukając historii (np. numer w `Czeka na`) czytasz oba pliki; portal też je łączy.
 
 ### `pytania.md`
 

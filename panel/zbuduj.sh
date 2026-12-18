@@ -1,6 +1,7 @@
 #!/bin/sh
-# Składa panel projektu (jedna strona HTML) z plików repozytorium projektu: zadania.md, pytania.md i decyzje.md
-# wszystkich teczek w klienci/ oraz wspolne/plan-pracy-zespolu.md. Czyta tylko pliki .md, nic poza nimi.
+# Składa panel projektu (jedna strona HTML) z plików repozytorium projektu: zadania.md (z archiwum zrobionych epików),
+# pytania.md i decyzje.md teczek z kierownik.yaml (bez niego: klienci/*) oraz wspolne/plan-pracy-zespolu.md.
+# Czyta tylko kierownik.yaml i pliki .md, nic poza nimi.
 # Użycie: panel/zbuduj.sh <repozytorium_projektu> [plik_wyjściowy]
 set -e
 [ -n "$1" ] || { echo "Użycie: $0 <repozytorium_projektu> [plik_wyjściowy]" >&2; exit 1; }

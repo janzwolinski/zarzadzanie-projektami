@@ -156,6 +156,8 @@ const zrob = k => k.filter(x => x.zrobione).length;
 const odm = (n, j, d, w) => n === 1 ? j : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? d : w;
 const proc = (z, w) => w ? Math.round(100 * z / w) : 0;
 const krotko = n => n.split(' — ')[0];
+const zArch = x => !!x.zrodlo && x.zrodlo !== 'zadania.md';
+const plikiZadan = K => K.archiwum ? `<code>zadania.md</code> i <code>${esc(K.archiwum)}</code>` : '<code>zadania.md</code>';
 const pasek = (z, w) => `<div class="pas"><i style="width:${w ? 100 * z / w : 0}%"></i></div>`;
 const lista = (kroki, osoba) => kroki.length ? `<ul class="t">${kroki.map(k => `<li class="${k.zrobione ? 'x' : ''}"><span class="box"></span><div class="tx">${md(k.tekst ?? k.tytul)}</div>${osoba && k.osoba ? `<span class="os" style="background:${OSOBA[k.osoba]}">${esc(k.osoba)}</span>` : '<span></span>'}</li>`).join('')}</ul>` : '<p class="pusto">Brak pozycji.</p>';
 
@@ -220,10 +222,10 @@ function blokery(S) {
  const dodaj = (klucz, info, z) => { if (!mapa.has(klucz)) mapa.set(klucz, {...info, klucz, czekaja: []}); mapa.get(klucz).czekaja.push(z); };
  S.otw.filter(z => z.status === 'czeka').forEach(z => {
   const tekst = z.pola['Czeka na'] || '';
-  const bez = tekst.replace(/\([^)]*\)/g, ' ');
+  const bez = tekst.replace(/\([^)]*\)/g, ' ').replace(/\b([A-Z]{1,2}\d+)\/Z\d+\b/g, '$1'); // H12/Z3 = krok Z3 historii H12
   const nry = bez.match(/\b[A-Z]{1,2}\d+\b/g) || [];
   nry.forEach(nr => {
-   if (hist[nr]) dodaj(nr, {typ: 'historia', opis: hist[nr].tytul, kto: hist[nr].osoba || '—', stan: hist[nr].status}, z);
+   if (hist[nr]) dodaj(nr, {typ: 'historia', opis: hist[nr].tytul, kto: hist[nr].osoba || '—', stan: hist[nr].status, zrodlo: hist[nr].zrodlo}, z);
    else if (pyt[nr]) dodaj(nr, {typ: 'pytanie', opis: pyt[nr].pytanie, kto: pyt[nr].do, stan: pyt[nr].stan}, z);
    else dodaj(nr, {typ: 'inne', opis: '', kto: '—', stan: 'nie ma wśród otwartych pytań ani historii — może już zamknięte; sprawdź, czy historię da się odblokować'}, z);
   });
@@ -266,8 +268,9 @@ const RYSUJ = {
   const naOs = o => S.otw.filter(z => z.osoba.split(/,\s*/).includes(o)).length;
   const aktywne = S.otw.filter(z => z.status === 'w toku' || z.status === 'do przeglądu');
   const wszZ = K.zadania.length, zrZ = wszZ - S.otw.length;
-  return naglowek(`${esc(K.klient)} — przegląd`, `<code>zadania.md</code> (${esc(K.data_stanu)}), <code>pytania.md</code>, <code>decyzje.md</code>`) +
+  return naglowek(`${esc(K.klient)} — przegląd`, `${plikiZadan(K)} (${esc(K.data_stanu)}), <code>pytania.md</code>, <code>decyzje.md</code>`) +
    `<p class="lead">${md(etap.charAt(0).toUpperCase() + etap.slice(1))}</p>
+   ${K.ostrzezenia?.length ? `<div class="wyr"><b>Ostrzeżenia z odczytu plików</b><ul class="pkt" style="margin-top:6px">${K.ostrzezenia.map(o => `<li>${md(o)}</li>`).join('')}</ul></div>` : ''}
    <div class="liczby">
     <a href="#tablica" class="kaf k-zrobione"><div class="n">${proc(zrZ, wszZ)}%</div><div class="l">ukończenia projektu · ${zrZ} z ${wszZ} historii</div><div class="pas" style="margin-top:10px"><i style="width:${100 * zrZ / wszZ}%"></i></div></a>
     <a href="#tablica" class="kaf k-do-zrobienia"><div class="n">${S.otw.length}</div><div class="l">otwartych historii</div><div class="p"><span class="kropka" style="background:${OSOBA.Jan}"></span>Jan ${naOs('Jan')} &nbsp; <span class="kropka" style="background:${OSOBA.Daniel}"></span>Daniel ${naOs('Daniel')}</div></a>
@@ -278,18 +281,18 @@ const RYSUJ = {
    (nast ? `<h2>Najbliższy krok</h2><div class="wyr">${md(nast.replace(/^Najbliższy krok:\s*/, ''))}</div>` : '') +
    `<h2>Epiki</h2><div class="epg">${S.epiki.map(e => {
      const z = e.zad.filter(x => x.status === 'zrobione').length;
-     return `<a class="epk kaf ${stKl(e.wyl).replace('st st-','k-')}" href="#epiki" data-ep="${esc(e.nr)}"><span class="gl"><b>${esc(e.nr)} · ${md(e.nazwa)}</b>${stHTML(e.wyl)}</span>${pasek(z, e.zad.length)}<span class="meta">${proc(z, e.zad.length)}% · ${z}/${e.zad.length} historii${e.termin ? ' · termin ' + esc(e.termin) : ''}</span></a>`;
+     return `<a class="epk kaf ${stKl(e.wyl).replace('st st-','k-')}" href="#epiki" data-ep="${esc(e.nr)}"><span class="gl"><b>${esc(e.nr)} · ${md(e.nazwa)}</b>${stHTML(e.wyl)}</span>${pasek(z, e.zad.length)}<span class="meta">${proc(z, e.zad.length)}% · ${z}/${e.zad.length} historii${e.termin ? ' · termin ' + esc(e.termin) : ''}${zArch(e) ? ' · archiwum' : ''}</span></a>`;
     }).join('')}</div>` +
    `<h2>W toku i do przeglądu <span class="meta">${aktywne.length}</span></h2>` + (aktywne.length ? aktywne.map(z => zadanieHTML(z, false)).join('') : '<p class="pusto">Nic nie jest w toku.</p>') +
    `<h2>Gdzie jesteśmy</h2><ul class="pkt">${reszta.map(g => `<li>${md(g)}</li>`).join('')}</ul>`;
  },
  epiki(S) {
-  return naglowek('Epiki', `<code>zadania.md</code> — inicjatywa → epik → historia użytkownika → zadania (układ: <code>wspolne/lista-klienta.md</code>)`) +
+  return naglowek('Epiki', `${plikiZadan(S.K)} — inicjatywa → epik → historia użytkownika → zadania (układ: <code>wspolne/lista-klienta.md</code>)`) +
    S.K.inicjatywy.map(i => `<h2>${esc(i.nr)} · ${md(i.nazwa)}</h2>` + S.epiki.filter(e => e.inicjatywa === i.nr).map(e => {
     const z = e.zad.filter(x => x.status === 'zrobione').length;
     const rozb = e.status !== e.wyl ? `<span class="meta" title="Status w pliku różni się od wyliczonego z historii"> · w pliku: ${esc(e.status)}</span>` : '';
     const kol = [...e.zad.filter(x => x.status !== 'zrobione'), ...e.zad.filter(x => x.status === 'zrobione')];
-    return `<details id="ep-${esc(e.nr)}" ${otwartyEpik === e.nr ? 'open' : ''}><summary><span><b>${esc(e.nr)} · ${md(e.nazwa)}</b> <span class="meta">— ${proc(z, e.zad.length)}% · ${z}/${e.zad.length} historii${rozb}</span></span>${stHTML(e.wyl)}</summary>
+    return `<details id="ep-${esc(e.nr)}" ${otwartyEpik === e.nr ? 'open' : ''}><summary><span><b>${esc(e.nr)} · ${md(e.nazwa)}</b> <span class="meta">— ${proc(z, e.zad.length)}% · ${z}/${e.zad.length} historii${rozb}${zArch(e) ? ` · <code>${esc(e.zrodlo)}</code>` : ''}</span></span>${stHTML(e.wyl)}</summary>
      <div style="padding:0 0 12px"><p class="meta" style="margin:0 0 8px">Cel: ${md(e.cel)}${e.termin ? ' · Termin: ' + esc(e.termin) : ''}</p>${kol.map(x => zadanieHTML(x, false)).join('')}</div></details>`;
    }).join('')).join('');
  },
@@ -298,14 +301,14 @@ const RYSUJ = {
   const kolumny = STATUSY.filter(st => st !== 'zrobione' || filtr.zrobione);
   const btn = (k, v, t) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(filtr[k]) === String(v)}">${t}</button>`;
   const ep = nr => S.epiki.find(e => e.nr === nr);
-  return naglowek('Tablica', `<code>zadania.md</code> — historie użytkownika według statusu`) +
+  return naglowek('Tablica', `${plikiZadan(S.K)} — historie użytkownika według statusu`) +
    `<div class="narz">${btn('osoba', 'wszyscy', 'Wszyscy')}${btn('osoba', 'Jan', 'Jan')}${btn('osoba', 'Daniel', 'Daniel')}<span class="od"></span>${btn('zrobione', !filtr.zrobione, filtr.zrobione ? 'Ukryj zrobione' : 'Pokaż zrobione')}
     <input type="search" id="szukaj" value="${esc(filtr.q)}" placeholder="Szukaj, np. Doradca, N43, H45" aria-label="Szukaj"></div>
    <div class="tab" style="--k:${kolumny.length}">${kolumny.map(st => {
      const l = S.K.zadania.filter(z => z.status === st && pas(z));
      return `<div class="kol k-${stKl(st).replace('st st-','')}"><h3>${stHTML(st)}<span class="meta">${l.length}</span></h3><p class="op">${esc(OPIS[st])}</p>${l.map(z => {
        const e = ep(z.epik);
-       return `<div class="kar"><div><b style="color:var(--mut)">${esc(z.nr)}</b> ${md(z.tytul)}</div>${z.kroki.length ? `<div class="mini"><i style="width:${100 * zrob(z.kroki) / z.kroki.length}%"></i></div>` : ''}<div class="m2"><span>${esc(e.nr)} · ${md(e.nazwa)}${z.pola['Czeka na'] ? ' · czeka na ' + md(z.pola['Czeka na']) : ''}</span>${osHTML(z.osoba)}</div></div>`;
+       return `<div class="kar"><div><b style="color:var(--mut)">${esc(z.nr)}</b> ${md(z.tytul)}</div>${z.kroki.length ? `<div class="mini"><i style="width:${100 * zrob(z.kroki) / z.kroki.length}%"></i></div>` : ''}<div class="m2"><span>${esc(e.nr)} · ${md(e.nazwa)}${z.pola['Czeka na'] ? ' · czeka na ' + md(z.pola['Czeka na']) : ''}${zArch(z) ? ' · archiwum' : ''}</span>${osHTML(z.osoba)}</div></div>`;
       }).join('') || '<p class="pusto" style="margin:0 4px">—</p>'}</div>`;
     }).join('')}</div>`;
  },
@@ -316,10 +319,10 @@ const RYSUJ = {
   const TYP = {historia: 'historia', pytanie: 'pytanie', osoba: 'osoba / decyzja', inne: 'inne'};
   const doK = {}; K.pytania_otwarte.forEach(p => doK[p.do] = (doK[p.do] || 0) + 1);
   const ep = nr => S.epiki.find(e => e.nr === nr);
-  return naglowek('Blokery', `<code>zadania.md</code> (historie <code>czeka</code>, pole „Czeka na”), <code>pytania.md</code>`) +
+  return naglowek('Blokery', `${plikiZadan(K)} (historie <code>czeka</code>, pole „Czeka na”), <code>pytania.md</code>`) +
    `<p class="lead">${czek.length ? `${czek.length} ${odm(czek.length, 'historia czeka', 'historie czekają', 'historii czeka')} na ${B.length} ${odm(B.length, 'rzecz', 'rzeczy', 'rzeczy')}${B[0] ? `. Największy bloker: ${esc(B[0].klucz.replace(/^os:/, ''))} — ${B[0].lacznie} ${odm(B[0].lacznie, 'historia', 'historie', 'historii')}` : ''}.` : 'Nic nie jest zablokowane.'}</p>` +
    (B.length ? `<h2>Co blokuje najwięcej</h2><table class="stack"><thead><tr><th>Bloker</th><th>Rodzaj</th><th>Kto odblokuje</th><th>Czeka historii</th><th>Historie</th></tr></thead><tbody>${B.map(b => `<tr>
-     <td><b>${esc(b.klucz.replace(/^os:/, ''))}</b>${b.opis && b.typ !== 'osoba' ? `<div class="meta">${md(b.opis)}</div>` : ''}${b.stan ? `<div class="meta">${b.typ === 'historia' ? stHTML(b.stan) : md(b.stan)}</div>` : ''}</td>
+     <td><b>${esc(b.klucz.replace(/^os:/, ''))}</b>${b.opis && b.typ !== 'osoba' ? `<div class="meta">${md(b.opis)}</div>` : ''}${b.stan ? `<div class="meta">${b.typ === 'historia' ? stHTML(b.stan) + (b.stan === 'zrobione' ? ' historia zrobiona — sprawdź, czy można odblokować' : '') : md(b.stan)}</div>` : ''}${zArch(b) ? `<div class="meta">w <code>${esc(b.zrodlo)}</code></div>` : ''}</td>
      <td>${TYP[b.typ]}</td><td>${osHTML(b.kto) || esc(b.kto)}</td>
      <td class="nr">${b.lacznie}${b.lacznie > b.czekaja.length ? `<div class="meta">wprost ${b.czekaja.length}</div>` : ''}</td>
      <td>${b.czekaja.map(z => `<div><b>${esc(z.nr)}</b> ${md(z.tytul)} <span class="meta">· ${esc(ep(z.epik)?.nr || '')}</span></div>`).join('')}</td></tr>`).join('')}</tbody></table>` : '') +
@@ -355,7 +358,7 @@ function pokaz() {
  const akt = WIDOKI.some(w => w.id === location.hash.slice(1)) ? location.hash.slice(1) : 'przeglad';
  const S = stanKlienta();
  menu(akt, S);
- $('tresc').innerHTML = RYSUJ[akt](S) + `<p class="meta" style="margin-top:40px">Odczyt repozytorium <code>${esc(ALL.repozytorium || '')}</code>: ${esc(ALL.odczyt)}. Panel tylko pokazuje pliki — zmiany wprowadza się w repozytorium.</p>`;
+ $('tresc').innerHTML = RYSUJ[akt](S) + `<p class="meta" style="margin-top:40px">Odczyt repozytorium <code>${esc(ALL.repozytorium || '')}</code>: ${esc(ALL.odczyt)}. Pliki teczki: ${plikiZadan(S.K)}, <code>pytania.md</code>, <code>decyzje.md</code>. Panel tylko pokazuje pliki — zmiany wprowadza się w repozytorium.</p>`;
  document.title = `${S.K.klient} — ${WIDOKI.find(w => w.id === akt).nazwa}`;
  document.querySelectorAll('[data-ep]').forEach(a => a.onclick = () => { otwartyEpik = a.dataset.ep; });
  document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const v = b.dataset.v; filtr[b.dataset.k] = v === 'true' ? true : v === 'false' ? false : v; pokaz(); });
